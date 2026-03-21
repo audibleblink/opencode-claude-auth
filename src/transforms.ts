@@ -52,6 +52,10 @@ export function stripToolPrefix(text: string): string {
   return text.replace(/"name"\s*:\s*"mcp_([^"]+)"/g, '"name": "$1"')
 }
 
+function isVertexEvent(event: string): boolean {
+  return /^event:\s*vertex_event\b/m.test(event)
+}
+
 export function transformResponseStream(response: Response): Response {
   if (!response.body) {
     return response
@@ -69,6 +73,9 @@ export function transformResponseStream(response: Response): Response {
         if (boundary !== -1) {
           const completeEvent = buffer.slice(0, boundary + 2)
           buffer = buffer.slice(boundary + 2)
+          if (isVertexEvent(completeEvent)) {
+            continue
+          }
           controller.enqueue(encoder.encode(stripToolPrefix(completeEvent)))
           return
         }
@@ -76,10 +83,10 @@ export function transformResponseStream(response: Response): Response {
         const { done, value } = await reader.read()
 
         if (done) {
-          if (buffer) {
+          if (buffer && !isVertexEvent(buffer)) {
             controller.enqueue(encoder.encode(stripToolPrefix(buffer)))
-            buffer = ""
           }
+          buffer = ""
           controller.close()
           return
         }

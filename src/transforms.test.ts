@@ -129,6 +129,65 @@ describe("transforms", () => {
     assert.equal(final.done, true)
   })
 
+  it("transformResponseStream drops vertex_event SSE events", async () => {
+    const encoder = new TextEncoder()
+    const payload =
+      'event: vertex_event\ndata: {"ignore":"me"}\n\n' +
+      'data: {"name":"mcp_keep"}\n\n'
+
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(payload))
+        controller.close()
+      },
+    })
+
+    const response = new Response(stream)
+    const transformed = transformResponseStream(response)
+    const text = await transformed.text()
+
+    assert.ok(!text.includes("vertex_event"), `Should not contain vertex_event in: ${text}`)
+    assert.ok(!text.includes("ignore"), `Should not contain dropped data in: ${text}`)
+    assert.ok(text.includes('"name": "keep"'), `Expected kept event in: ${text}`)
+  })
+
+  it("transformResponseStream drops vertex_event flushed at stream end", async () => {
+    const encoder = new TextEncoder()
+    const payload = 'event: vertex_event\ndata: {"drop":"this"}'
+
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(payload))
+        controller.close()
+      },
+    })
+
+    const response = new Response(stream)
+    const transformed = transformResponseStream(response)
+    const text = await transformed.text()
+
+    assert.equal(text, "", `Expected empty output but got: ${text}`)
+  })
+
+  it("transformResponseStream preserves non-vertex named events", async () => {
+    const encoder = new TextEncoder()
+    const payload = 'event: content_block_delta\ndata: {"name":"mcp_tool"}\n\n'
+
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(payload))
+        controller.close()
+      },
+    })
+
+    const response = new Response(stream)
+    const transformed = transformResponseStream(response)
+    const text = await transformed.text()
+
+    assert.ok(text.includes("content_block_delta"), `Expected event type preserved in: ${text}`)
+    assert.ok(text.includes('"name": "tool"'), `Expected tool name stripped in: ${text}`)
+  })
+
   it("transformResponseStream flushes remaining buffered data on stream end", async () => {
     const encoder = new TextEncoder()
     const chunk1 = 'data: {"name":"mcp_alpha"}\n\n'
