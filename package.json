@@ -1,43 +1,24 @@
 {
-  "name": "opencode-claude-auth",
-  "version": "0.7.4",
-  "description": "OpenCode plugin that uses your Claude Code credentials — no separate login needed.",
-  "preferGlobal": true,
-  "main": "opencode-claude-auth.js",
-  "module": "opencode-claude-auth.js",
+  "name": "opencode-vertex-filter",
+  "version": "0.1.0",
+  "description": "OpenCode plugin that strips vertex_event SSE events from Anthropic API responses.",
+  "main": "opencode-vertex-filter.js",
+  "module": "opencode-vertex-filter.js",
   "types": "dist/index.d.ts",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./opencode-claude-auth.js"
-    },
-    "./claude-auth-plugin": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./claude-auth-plugin.js": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./opencode-claude-auth": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./opencode-claude-auth.js": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./opencode-vertex-filter.js"
     }
   },
   "files": [
-    "opencode-claude-auth.js",
-    "dist",
-    "installation.md"
+    "opencode-vertex-filter.js",
+    "dist"
   ],
   "scripts": {
-    "build": "tsc && cp src/anthropic-prompt.txt dist/",
+    "build": "tsc",
     "test": "node --test --experimental-strip-types src/**/*.test.ts",
-    "test:models": "npm run build && node scripts/test-models.ts",
     "prepublishOnly": "npm run build && npm test"
   },
   "peerDependencies": {
@@ -50,14 +31,10 @@
   },
   "keywords": [
     "opencode",
-    "claude",
     "anthropic",
     "plugin",
-    "auth"
+    "vertex",
+    "sse"
   ],
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/griffinmartin/opencode-claude-auth.git"
-  }
+  "license": "MIT"
 }
